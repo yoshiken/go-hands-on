@@ -1,0 +1,22 @@
+{
+  "name": "Go Hands-on Development",
+  "image": "mcr.microsoft.com/devcontainers/go:1.21",
+  "features": {
+    "ghcr.io/devcontainers/features/docker-in-docker:2": {}
+  },
+  "customizations": {
+    "vscode": {
+      "extensions": [
+        "golang.go",
+        "ms-vscode.vscode-json"
+      ]
+    }
+  },
+  "forwardPorts": [8080],
+  "postCreateCommand": "go install github.com/air-verse/air@v1.52.3 && go install -tags 'mysql' github.com/golang-migrate/migrate/v4/cmd/migrate@latest && go install ariga.io/atlas/cmd/atlas@latest && go install entgo.io/ent/cmd/ent@latest",
+  "remoteUser": "vscode",
+  "mounts": [
+    "source=${localWorkspaceFolder},target=/workspace,type=bind,consistency=cached"
+  ],
+  "workspaceFolder": "/workspace"
+}

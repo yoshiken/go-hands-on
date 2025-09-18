@@ -1,0 +1,23 @@
+FROM golang:1.24-alpine
+
+# 必要なパッケージをインストール
+RUN apk add --no-cache git
+
+# 開発ツールをインストール
+RUN go install github.com/air-verse/air@v1.61.1 && \
+    go install -tags 'mysql' github.com/golang-migrate/migrate/v4/cmd/migrate@latest && \
+    go install ariga.io/atlas/cmd/atlas@latest && \
+    go install entgo.io/ent/cmd/ent@latest
+
+# 作業ディレクトリを設定
+WORKDIR /workspace
+
+# Go modulesの依存関係をキャッシュ
+COPY go.mod go.sum ./
+RUN go mod download
+
+# ポート8080を公開
+EXPOSE 8080
+
+# Airでホットリロード開始
+CMD ["air"]

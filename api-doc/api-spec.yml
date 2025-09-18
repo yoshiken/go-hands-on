@@ -1,0 +1,606 @@
+openapi: 3.0.3
+info:
+  title: 社内リンク共有API
+  description: 社内で有用なURLを共有・管理するためのREST API
+  version: 1.0.0
+  contact:
+    name: API Support
+    email: support@company.com
+
+servers:
+  - url: http://localhost:8080
+    description: Development server
+
+tags:
+  - name: Health
+    description: ヘルスチェックAPI
+  - name: Auth
+    description: 認証関連API
+  - name: Links
+    description: リンク管理API
+
+paths:
+  /health:
+    get:
+      tags:
+        - Health
+      summary: 基本ヘルスチェック
+      description: アプリケーションの基本的な生存確認
+      responses:
+        '200':
+          description: アプリケーション正常
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BasicHealthResponse'
+        '503':
+          description: アプリケーション異常
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+  /health/ready:
+    get:
+      tags:
+        - Health
+      summary: Readinessチェック
+      description: アプリケーションの準備状態確認（データベース接続含む）
+      responses:
+        '200':
+          description: アプリケーション準備完了
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ReadinessHealthResponse'
+        '503':
+          description: アプリケーション準備未完了
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ReadinessHealthResponse'
+  /api/auth/signup:
+    post:
+      tags:
+        - Auth
+      summary: ユーザー登録
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SignupRequest'
+      responses:
+        '201':
+          description: ユーザー登録成功
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AuthResponse'
+        '400':
+          description: バリデーションエラー
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '409':
+          description: ユーザーが既に存在
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+  /api/auth/login:
+    post:
+      tags:
+        - Auth
+      summary: ログイン
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LoginRequest'
+      responses:
+        '200':
+          description: ログイン成功
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AuthResponse'
+        '400':
+          description: バリデーションエラー
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          description: 認証失敗
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+  /api/links:
+    get:
+      tags:
+        - Links
+      summary: リンク一覧取得
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: page
+          in: query
+          description: ページ番号
+          schema:
+            type: integer
+            minimum: 1
+            default: 1
+        - name: per_page
+          in: query
+          description: 1ページあたりの件数
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 100
+            default: 20
+        - name: category
+          in: query
+          description: カテゴリフィルタ
+          schema:
+            type: string
+      responses:
+        '200':
+          description: リンク一覧取得成功
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LinksResponse'
+        '401':
+          description: 未認証
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+    post:
+      tags:
+        - Links
+      summary: リンク登録
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateLinkRequest'
+      responses:
+        '201':
+          description: リンク登録成功
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LinkResponse'
+        '400':
+          description: バリデーションエラー
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          description: 未認証
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+  /api/links/{id}:
+    get:
+      tags:
+        - Links
+      summary: リンク詳細取得
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          description: リンクID
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: リンク詳細取得成功
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LinkResponse'
+        '401':
+          description: 未認証
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: リンクが見つからない
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+    put:
+      tags:
+        - Links
+      summary: リンク更新
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          description: リンクID
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UpdateLinkRequest'
+      responses:
+        '200':
+          description: リンク更新成功
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LinkResponse'
+        '400':
+          description: バリデーションエラー
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          description: 未認証
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: 権限なし（他人のリンクの更新）
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: リンクが見つからない
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+    delete:
+      tags:
+        - Links
+      summary: リンク削除
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          description: リンクID
+          schema:
+            type: integer
+      responses:
+        '204':
+          description: リンク削除成功
+        '401':
+          description: 未認証
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: 権限なし（他人のリンクの削除）
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: リンクが見つからない
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+  /api/links/search:
+    get:
+      tags:
+        - Links
+      summary: リンク検索
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: q
+          in: query
+          required: true
+          description: 検索クエリ（タイトル・説明・URL・タグを対象）
+          schema:
+            type: string
+            minLength: 1
+        - name: page
+          in: query
+          description: ページ番号
+          schema:
+            type: integer
+            minimum: 1
+            default: 1
+        - name: per_page
+          in: query
+          description: 1ページあたりの件数
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 100
+            default: 20
+      responses:
+        '200':
+          description: リンク検索成功
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LinksResponse'
+        '400':
+          description: バリデーションエラー
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          description: 未認証
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+
+  schemas:
+    SignupRequest:
+      type: object
+      required:
+        - email
+        - password
+        - name
+      properties:
+        email:
+          type: string
+          format: email
+          example: "user@company.com"
+        password:
+          type: string
+          minLength: 8
+          example: "password123"
+        name:
+          type: string
+          minLength: 1
+          maxLength: 100
+          example: "山田太郎"
+
+    LoginRequest:
+      type: object
+      required:
+        - email
+        - password
+      properties:
+        email:
+          type: string
+          format: email
+          example: "user@company.com"
+        password:
+          type: string
+          example: "password123"
+
+    AuthResponse:
+      type: object
+      properties:
+        token:
+          type: string
+          example: "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..."
+        user:
+          $ref: '#/components/schemas/User'
+
+    User:
+      type: object
+      properties:
+        id:
+          type: integer
+          example: 1
+        email:
+          type: string
+          example: "user@company.com"
+        name:
+          type: string
+          example: "山田太郎"
+        created_at:
+          type: string
+          format: date-time
+          example: "2023-12-01T10:00:00Z"
+
+    CreateLinkRequest:
+      type: object
+      required:
+        - url
+        - title
+      properties:
+        url:
+          type: string
+          format: uri
+          example: "https://example.com"
+        title:
+          type: string
+          minLength: 1
+          maxLength: 200
+          example: "便利なツール"
+        description:
+          type: string
+          maxLength: 1000
+          example: "業務で使える便利なツールの紹介"
+        category:
+          type: string
+          maxLength: 50
+          example: "ツール"
+        tags:
+          type: array
+          items:
+            type: string
+          maxItems: 10
+          example: ["開発", "効率化"]
+
+    UpdateLinkRequest:
+      type: object
+      properties:
+        title:
+          type: string
+          minLength: 1
+          maxLength: 200
+          example: "便利なツール（更新版）"
+        description:
+          type: string
+          maxLength: 1000
+          example: "業務で使える便利なツールの紹介（更新）"
+        category:
+          type: string
+          maxLength: 50
+          example: "ツール"
+        tags:
+          type: array
+          items:
+            type: string
+          maxItems: 10
+          example: ["開発", "効率化", "新規"]
+
+    LinkResponse:
+      type: object
+      properties:
+        id:
+          type: integer
+          example: 1
+        url:
+          type: string
+          example: "https://example.com"
+        title:
+          type: string
+          example: "便利なツール"
+        description:
+          type: string
+          example: "業務で使える便利なツールの紹介"
+        category:
+          type: string
+          example: "ツール"
+        tags:
+          type: array
+          items:
+            type: string
+          example: ["開発", "効率化"]
+        user_id:
+          type: integer
+          example: 1
+        created_at:
+          type: string
+          format: date-time
+          example: "2023-12-01T10:00:00Z"
+        updated_at:
+          type: string
+          format: date-time
+          example: "2023-12-01T11:00:00Z"
+
+    LinksResponse:
+      type: object
+      properties:
+        links:
+          type: array
+          items:
+            $ref: '#/components/schemas/LinkResponse'
+        pagination:
+          $ref: '#/components/schemas/Pagination'
+
+    Pagination:
+      type: object
+      properties:
+        page:
+          type: integer
+          example: 1
+        per_page:
+          type: integer
+          example: 20
+        total:
+          type: integer
+          example: 100
+        total_pages:
+          type: integer
+          example: 5
+
+    BasicHealthResponse:
+      type: object
+      properties:
+        status:
+          type: string
+          example: "ok"
+        timestamp:
+          type: string
+          format: date-time
+          example: "2023-12-18T10:00:00Z"
+
+    ReadinessHealthResponse:
+      type: object
+      properties:
+        status:
+          type: string
+          enum: [ok, error]
+          example: "ok"
+        timestamp:
+          type: string
+          format: date-time
+          example: "2023-12-18T10:00:00Z"
+        checks:
+          type: object
+          properties:
+            database:
+              type: object
+              properties:
+                status:
+                  type: string
+                  enum: [ok, error]
+                  example: "ok"
+                response_time:
+                  type: string
+                  example: "2ms"
+                message:
+                  type: string
+                  example: "MySQL connection successful"
+        uptime:
+          type: string
+          example: "1h23m45s"
+
+    ErrorResponse:
+      type: object
+      properties:
+        error:
+          type: string
+          example: "バリデーションエラー"
+        message:
+          type: string
+          example: "リクエストの内容に不備があります"
+        details:
+          type: array
+          items:
+            type: string
+          example: ["emailは必須項目です", "passwordは8文字以上である必要があります"]
