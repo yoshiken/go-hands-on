@@ -46,8 +46,20 @@ func (a *App) Initialize() error {
 		return fmt.Errorf("failed to get health handler: %w", err)
 	}
 
+	// AuthHandler を取得
+	authHandler, err := do.Invoke[*handler.AuthHandler](a.container)
+	if err != nil {
+		return fmt.Errorf("failed to get auth handler: %w", err)
+	}
+
+	// LinkHandler を取得
+	linkHandler, err := do.Invoke[*handler.LinkHandler](a.container)
+	if err != nil {
+		return fmt.Errorf("failed to get link handler: %w", err)
+	}
+
 	// ルーター設定
-	r := router.Setup(healthHandler)
+	r := router.Setup(healthHandler, authHandler, linkHandler)
 
 	// HTTP サーバーを設定
 	a.server = &http.Server{

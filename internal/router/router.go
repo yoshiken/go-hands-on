@@ -6,7 +6,7 @@ import (
 )
 
 // Setup ルーターの設定
-func Setup(healthHandler *handler.HealthHandler) *gin.Engine {
+func Setup(healthHandler *handler.HealthHandler, authHandler *handler.AuthHandler, linkHandler *handler.LinkHandler) *gin.Engine {
 	r := gin.Default()
 
 	// ヘルスチェックエンドポイント
@@ -20,22 +20,33 @@ func Setup(healthHandler *handler.HealthHandler) *gin.Engine {
 		})
 	})
 
-	// 将来のAPIルートグループ
-	// api := r.Group("/api")
-	// {
-	// 	// 認証関連ルート（将来実装）
-	// 	// auth := api.Group("/auth")
-	// 	// {
-	// 	//     auth.POST("/signup", authHandler.SignUp)
-	// 	// }
-	//
-	// 	// リンク関連ルート（将来実装）
-	// 	// links := api.Group("/links")
-	// 	// links.Use(middleware.JWTAuth()) // 認証必須
-	// 	// {
-	// 	//     links.GET("", linkHandler.GetLinks)
-	// 	// }
-	// }
+	// APIルートグループ
+	api := r.Group("/api")
+	{
+		// 認証関連ルート
+		auth := api.Group("/auth")
+		{
+			auth.POST("/register", authHandler.Register)
+			auth.POST("/login", authHandler.Login)
+			auth.GET("/profile", authHandler.GetProfile)
+			auth.PUT("/profile", authHandler.UpdateProfile)
+			auth.PUT("/password", authHandler.UpdatePassword)
+		}
+
+		// リンク関連ルート
+		links := api.Group("/links")
+		{
+			// パブリックルート
+			links.GET("", linkHandler.List)
+			links.GET("/:id", linkHandler.GetByID)
+
+			// 認証が必要なルート (TODO: JWT認証ミドルウェア実装後に有効化)
+			links.POST("", linkHandler.Create)
+			links.GET("/my", linkHandler.GetMyLinks)
+			links.PUT("/:id", linkHandler.Update)
+			links.DELETE("/:id", linkHandler.Delete)
+		}
+	}
 
 	return r
 }

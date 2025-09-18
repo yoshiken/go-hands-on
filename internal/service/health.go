@@ -1,22 +1,23 @@
 package service
 
 import (
-	"database/sql"
+	"context"
 	"time"
 
+	"github.com/yoshiken/go-hands-on/ent"
 	"github.com/yoshiken/go-hands-on/internal/response"
 )
 
 // HealthService ヘルスチェックサービス
 type HealthService struct {
-	db        *sql.DB
+	client    *ent.Client
 	startTime time.Time
 }
 
 // NewHealthService ヘルスチェックサービスを作成
-func NewHealthService(db *sql.DB) *HealthService {
+func NewHealthService(client *ent.Client) *HealthService {
 	return &HealthService{
-		db:        db,
+		client:    client,
 		startTime: time.Now(),
 	}
 }
@@ -38,25 +39,19 @@ func (s *HealthService) ReadinessHealth() *response.ReadinessHealthResponse {
 func (s *HealthService) checkDatabase() response.DatabaseCheck {
 	start := time.Now()
 
-	if s.db == nil {
+	if s.client == nil {
 		return response.NewDatabaseCheck("error", "Database connection not initialized", 0)
 	}
 
-	// データベースへのPingを実行
-	err := s.db.Ping()
+	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
+	defer cancel()
+
+	// データベースへの接続確認
+	_, err := s.client.User.Query().Count(ctx)
 	responseTime := time.Since(start)
 
 	if err != nil {
 		return response.NewDatabaseCheck("error", "Database connection failed: "+err.Error(), responseTime)
-	}
-
-	// 簡単なクエリを実行してより詳細な確認
-	var result int
-	err = s.db.QueryRow("SELECT 1").Scan(&result)
-	responseTime = time.Since(start)
-
-	if err != nil {
-		return response.NewDatabaseCheck("error", "Database query failed: "+err.Error(), responseTime)
 	}
 
 	return response.NewDatabaseCheck("ok", "MySQL connection successful", responseTime)

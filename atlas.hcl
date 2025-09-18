@@ -21,7 +21,7 @@ env "local" {
 env "docker" {
   src = data.external_schema.ent.url
   dev = "docker://mysql/8/dev"
-  url = "mysql://root:password@mysql:3306/go_hands_on"
+  url = "mysql://root:password@go-hands-on-mysql:3306/go_hands_on"
   migration {
     dir = "file://migrations"
   }

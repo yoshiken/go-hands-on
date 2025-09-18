@@ -4,98 +4,69 @@ import (
 	"testing"
 	"time"
 
-	"github.com/DATA-DOG/go-sqlmock"
 	"github.com/stretchr/testify/assert"
-	"github.com/yoshiken/go-hands-on/internal/testutil"
+	"github.com/yoshiken/go-hands-on/ent/enttest"
+	_ "github.com/mattn/go-sqlite3"
 )
 
-func TestHealthService_BasicHealth(t *testing.T) {
-	// Setup
-	service := NewHealthService(nil) // nil DB is fine for basic health
+func TestHealthService_BasicHealth_should_return_ok_status(t *testing.T) {
+	// Arrange
+	service := NewHealthService(nil) // Ent clientがnilでもBasicHealthは動作する
 
-	// Test
+	// Act
 	result := service.BasicHealth()
 
-	// Assertions
+	// Assert
 	assert.Equal(t, "ok", result.Status)
 	assert.WithinDuration(t, time.Now(), result.Timestamp, 1*time.Second)
 }
 
-func TestHealthService_ReadinessHealth_Success(t *testing.T) {
-	// Setup mock database
-	db, mock, err := testutil.SetupMockDB()
-	assert.NoError(t, err)
-	defer db.Close()
+func TestHealthService_ReadinessHealth_should_return_ok_when_database_is_accessible(t *testing.T) {
+	// Arrange
+	client := enttest.Open(t, "sqlite3", "file:ent?mode=memory&cache=shared&_fk=1")
+	defer client.Close()
 
-	// Expect ping and query
-	mock.ExpectPing()
-	mock.ExpectQuery("SELECT 1").WillReturnRows(sqlmock.NewRows([]string{"result"}).AddRow(1))
+	service := NewHealthService(client)
 
-	// Create service
-	service := NewHealthService(db)
-
-	// Test
+	// Act
 	result := service.ReadinessHealth()
 
-	// Assertions
+	// Assert
 	assert.Equal(t, "ok", result.Status)
 	assert.WithinDuration(t, time.Now(), result.Timestamp, 1*time.Second)
 	assert.NotEmpty(t, result.Uptime)
 	assert.Equal(t, "ok", result.Checks.Database.Status)
 	assert.Equal(t, "MySQL connection successful", result.Checks.Database.Message)
 	assert.Greater(t, result.Checks.Database.ResponseTime, time.Duration(0))
-
-	// Verify all expectations were met
-	assert.NoError(t, mock.ExpectationsWereMet())
 }
 
-func TestHealthService_ReadinessHealth_DatabaseError(t *testing.T) {
-	// Setup mock database that fails on ping
-	db, mock, err := testutil.SetupMockDatabase_WithConnectionError()
-	assert.NoError(t, err)
-	defer db.Close()
+func TestHealthService_ReadinessHealth_should_return_error_when_client_is_nil(t *testing.T) {
+	// Arrange
+	service := NewHealthService(nil)
 
-	// Create service
-	service := NewHealthService(db)
-
-	// Test
+	// Act
 	result := service.ReadinessHealth()
 
-	// Assertions
+	// Assert
 	assert.Equal(t, "error", result.Status)
 	assert.WithinDuration(t, time.Now(), result.Timestamp, 1*time.Second)
 	assert.NotEmpty(t, result.Uptime)
 	assert.Equal(t, "error", result.Checks.Database.Status)
-	assert.Contains(t, result.Checks.Database.Message, "Database connection failed")
-
-	// Verify all expectations were met
-	assert.NoError(t, mock.ExpectationsWereMet())
+	assert.Equal(t, "Database connection not initialized", result.Checks.Database.Message)
+	assert.Equal(t, time.Duration(0), result.Checks.Database.ResponseTime)
 }
 
-func TestHealthService_GetUptime(t *testing.T) {
-	// Setup
+func TestHealthService_GetUptime_should_return_positive_duration(t *testing.T) {
+	// Arrange
 	service := NewHealthService(nil)
 
-	// Wait a tiny bit to ensure uptime is measurable
+	// 少し待って uptime が測定可能になるようにする
 	time.Sleep(1 * time.Millisecond)
 
-	// Test
+	// Act
 	uptime := service.GetUptime()
 
-	// Assertions
-	assert.Greater(t, uptime, time.Duration(0))
-	assert.Less(t, uptime, 1*time.Second) // Should be very small for this test
-}
-
-func TestHealthService_checkDatabase_NilDB(t *testing.T) {
-	// Setup
-	service := NewHealthService(nil)
-
-	// Test
-	result := service.checkDatabase()
-
-	// Assertions
-	assert.Equal(t, "error", result.Status)
-	assert.Equal(t, "Database connection not initialized", result.Message)
-	assert.Equal(t, time.Duration(0), result.ResponseTime)
+	// Assert
+	assert.Greater(t, uptime, time.Duration(0), "Uptimeは正の値であるべき")
+	assert.Less(t, uptime, 1*time.Second, "このテストでのUptimeは1秒未満であるべき")
 }

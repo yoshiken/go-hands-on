@@ -9,6 +9,9 @@ import (
 	"time"
 
 	_ "github.com/go-sql-driver/mysql"
+	"github.com/yoshiken/go-hands-on/ent"
+	"entgo.io/ent/dialect"
+	entsql "entgo.io/ent/dialect/sql"
 )
 
 // Config アプリケーション設定
@@ -72,6 +75,27 @@ func (c *Config) NewDBWithContext(ctx context.Context) (*sql.DB, error) {
 
 	log.Printf("Database connected successfully to %s:%s/%s", c.DBHost, c.DBPort, c.DBName)
 	return db, nil
+}
+
+// NewEntClient Ent Client を作成
+func (c *Config) NewEntClient() (*ent.Client, error) {
+	return c.NewEntClientWithContext(context.Background())
+}
+
+// NewEntClientWithContext コンテキスト付きでEnt Client を作成
+func (c *Config) NewEntClientWithContext(ctx context.Context) (*ent.Client, error) {
+	// MySQL接続を作成
+	db, err := c.NewDBWithContext(ctx)
+	if err != nil {
+		return nil, fmt.Errorf("failed to create database connection: %w", err)
+	}
+
+	// Entクライアントを作成
+	drv := entsql.OpenDB(dialect.MySQL, db)
+	client := ent.NewClient(ent.Driver(drv))
+
+	log.Printf("Ent client created successfully")
+	return client, nil
 }
 
 // getEnv 環境変数取得（デフォルト値付き）
