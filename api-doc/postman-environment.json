@@ -1,0 +1,49 @@
+{
+  "id": "go-hands-on-env",
+  "name": "Go Hands-on Project Environment",
+  "values": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:8080",
+      "description": "Base URL for the API server",
+      "type": "default",
+      "enabled": true
+    },
+    {
+      "key": "userId",
+      "value": "1",
+      "description": "User ID for authentication (set after registration)",
+      "type": "default",
+      "enabled": true
+    },
+    {
+      "key": "linkId",
+      "value": "1",
+      "description": "Link ID for testing specific link operations",
+      "type": "default",
+      "enabled": true
+    },
+    {
+      "key": "jwtToken",
+      "value": "",
+      "description": "JWT Token (for future JWT implementation)",
+      "type": "secret",
+      "enabled": true
+    },
+    {
+      "key": "testEmail",
+      "value": "test@example.com",
+      "description": "Test user email",
+      "type": "default",
+      "enabled": true
+    },
+    {
+      "key": "testPassword",
+      "value": "password123",
+      "description": "Test user password",
+      "type": "secret",
+      "enabled": true
+    }
+  ],
+  "_postman_variable_scope": "environment"
+}

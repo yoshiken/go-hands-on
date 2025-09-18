@@ -29,6 +29,7 @@ docker-compose up -d
 - **[🔧 TROUBLESHOOTING.md](./docs/TROUBLESHOOTING.md)** - よくある問題と解決方法
 - **[📊 requirements.md](./requirements.md)** - プロジェクト要件
 - **[🏗️ folder-structure.md](./docs/folder-structure.md)** - フォルダ構成説明
+- **[📮 POSTMAN_GUIDE.md](./api-doc/POSTMAN_GUIDE.md)** - Postman APIテストガイド
 
 ## 🎯 学習目標
 
