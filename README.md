@@ -1,4 +1,49 @@
-# 社内リンク共有API - 開発環境
+# Go Hands-on Project - 社内リンク共有API
+
+Go言語学習用のハンズオンプロジェクトです。リンク共有APIを実装することで、Go/Gin/Ent/MySQLを使ったWeb API開発を学習できます。
+
+## 🚀 クイックスタート
+
+### 1. 初期セットアップ（Docker完結）
+```bash
+# Docker環境セットアップスクリプトを実行
+# ホスト環境は汚染されません
+./scripts/setup.sh
+```
+
+### 2. 開発環境の起動
+```bash
+# 方法A: Dev Container（推奨）
+code .  # VS Codeで開き、Dev Containerで再度開く
+
+# 方法B: Docker Compose
+docker-compose up -d
+```
+
+### 3. 実装開始
+詳細な実装手順は **[IMPLEMENTATION_GUIDE.md](./IMPLEMENTATION_GUIDE.md)** を参照してください。
+
+## 📚 ドキュメント
+
+- **[📋 IMPLEMENTATION_GUIDE.md](./IMPLEMENTATION_GUIDE.md)** - 段階的な実装手順
+- **[🔧 TROUBLESHOOTING.md](./docs/TROUBLESHOOTING.md)** - よくある問題と解決方法
+- **[📊 requirements.md](./requirements.md)** - プロジェクト要件
+- **[🏗️ folder-structure.md](./docs/folder-structure.md)** - フォルダ構成説明
+
+## 🎯 学習目標
+
+- Go言語での Web API 開発
+- Gin フレームワークの使い方
+- Ent ORM を使ったデータベース操作
+- 依存性注入（DI）の実装
+- テスト駆動開発（TDD）の実践
+- Docker を使った開発環境構築
+
+---
+
+# 開発環境（参考）
+
+以下は開発環境の起動方法です。実装開始前の参考として活用してください。
 
 ## 開発環境起動
 
