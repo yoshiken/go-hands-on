@@ -145,7 +145,7 @@ make dev-logs         # ログ表示
 
 ### レイヤー構成
 ```
-main.go → app → container (DI) → router → handler → service → ent/mysql
+main.go → app → container (DI) → router → handler → service → repository → ent/mysql
 ```
 
 ### 主要パッケージ
