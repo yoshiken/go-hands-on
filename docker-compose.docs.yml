@@ -1,8 +1,9 @@
 services:
-  redocly-docs:
+  docs-generator:
     build:
       context: .
       dockerfile: Dockerfile.docs
-    ports:
-      - "8080:80"
-    container_name: go-hands-on-docs
+    volumes:
+      - ./api-doc:/input:ro
+      - ./api-doc:/output
+    container_name: go-hands-on-docs-generator

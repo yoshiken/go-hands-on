@@ -64,6 +64,7 @@ logs/
 
 # Generated documentation
 docs.html
+api-doc/api-docs.html
 
 # Docker
 .dockerignore

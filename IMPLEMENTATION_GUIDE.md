@@ -319,12 +319,16 @@ curl http://localhost:8080/health
 curl http://localhost:8080
 ```
 
-**PostmanでのAPI確認（推奨）:**
+**API確認の方法:**
 ```bash
-# Postmanにインポートしてテスト（より人間が見やすい）
+# 方法1: PostmanでのAPI確認（推奨）
 # 1. api-doc/postman-collection.json をPostmanにインポート
 # 2. api-doc/postman-environment.json をPostmanにインポート
 # 3. 詳しくは api-doc/POSTMAN_GUIDE.md を参照
+
+# 方法2: HTML版API仕様書の生成
+./scripts/generate-docs.sh
+# api-doc/api-docs.html が生成され、ブラウザで確認可能
 ```
 
 ## 📋 実装チェックリスト

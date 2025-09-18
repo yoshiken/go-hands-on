@@ -23,6 +23,15 @@ docker-compose up -d
 ### 3. 実装開始
 詳細な実装手順は **[IMPLEMENTATION_GUIDE.md](./IMPLEMENTATION_GUIDE.md)** を参照してください。
 
+### 4. API仕様書の生成（オプション）
+```bash
+# RedoclyでHTML版API仕様書を生成
+./scripts/generate-docs.sh
+
+# 生成されたHTMLファイルをブラウザで開く
+# ./api-doc/api-docs.html
+```
+
 ## 📚 ドキュメント
 
 - **[📋 IMPLEMENTATION_GUIDE.md](./IMPLEMENTATION_GUIDE.md)** - 段階的な実装手順
@@ -30,6 +39,7 @@ docker-compose up -d
 - **[📊 requirements.md](./requirements.md)** - プロジェクト要件
 - **[🏗️ folder-structure.md](./docs/folder-structure.md)** - フォルダ構成説明
 - **[📮 POSTMAN_GUIDE.md](./api-doc/POSTMAN_GUIDE.md)** - Postman APIテストガイド
+- **[📄 api-spec.yml](./api-doc/api-spec.yml)** - OpenAPI 3.0 仕様書（HTML生成: `./scripts/generate-docs.sh`）
 
 ## 🎯 学習目標
 
@@ -109,6 +119,10 @@ curl http://localhost:8080/health/ready
 
 # MySQL直接接続確認
 docker exec -it go-hands-on-mysql mysql -u root -ppassword -e "SHOW DATABASES;"
+
+# API仕様書をHTML生成（オプション）
+./scripts/generate-docs.sh
+# api-doc/api-docs.html が生成される
 ```
 
 ## データベース操作

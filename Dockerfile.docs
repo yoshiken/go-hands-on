@@ -1,4 +1,4 @@
-FROM node:18-alpine AS builder
+FROM node:18-alpine
 
 # Redoclyをインストール
 RUN npm install -g @redocly/cli
@@ -6,18 +6,15 @@ RUN npm install -g @redocly/cli
 # 作業ディレクトリを作成
 WORKDIR /app
 
-# OpenAPI spec ファイルをコピー
-COPY api-doc/api-spec.yml ./api-spec.yml
+# エントリーポイントスクリプト
+COPY <<EOF /app/generate-docs.sh
+#!/bin/sh
+echo "🚀 Generating API documentation..."
+redocly build-docs /input/api-spec.yml --output=/output/api-docs.html
+echo "✅ API documentation generated: /output/api-docs.html"
+echo "📖 Open the file in your browser to view the documentation"
+EOF
 
-# RedoclyでHTMLを生成
-RUN redocly build-docs api-spec.yml --output=index.html
+RUN chmod +x /app/generate-docs.sh
 
-# Nginxステージ
-FROM nginx:alpine
-
-# 生成されたHTMLをコピー
-COPY --from=builder /app/index.html /usr/share/nginx/html/index.html
-
-EXPOSE 80
-
-CMD ["nginx", "-g", "daemon off;"]
+ENTRYPOINT ["/app/generate-docs.sh"]
