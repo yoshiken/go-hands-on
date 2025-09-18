@@ -6,17 +6,41 @@ MySQLを使用し、ユーザー管理とリンク管理機能を提供する。
 
 ## ER図概要
 ```
-[users] 1 ─── * [links] * ─── * [link_tags] * ─── 1 [tags]
+[users] 1 ─── 1 [user_info]
+   │
+   1
+   │
+   *
+[links] * ─── * [link_tags] * ─── 1 [tags]
 ```
 
 ## テーブル設計
 
 ### 1. usersテーブル
-ユーザー情報を管理するテーブル
+ユーザーの基本識別情報を管理するテーブル
 
 | カラム名 | データ型 | 制約 | 説明 |
 |----------|----------|------|------|
 | id | INT | PRIMARY KEY, AUTO_INCREMENT | ユーザーID |
+| created_at | TIMESTAMP | NOT NULL, DEFAULT CURRENT_TIMESTAMP | 作成日時 |
+| updated_at | TIMESTAMP | NOT NULL, DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP | 更新日時 |
+
+#### インデックス
+- PRIMARY KEY (id)
+
+#### サンプルデータ
+```sql
+INSERT INTO users () VALUES (), ();
+```
+
+---
+
+### 2. user_infoテーブル
+ユーザーの詳細情報を管理するテーブル
+
+| カラム名 | データ型 | 制約 | 説明 |
+|----------|----------|------|------|
+| user_id | INT | PRIMARY KEY, FOREIGN KEY → users(id) | ユーザーID |
 | email | VARCHAR(255) | UNIQUE, NOT NULL | メールアドレス（ログイン用） |
 | password_hash | VARCHAR(255) | NOT NULL | パスワードハッシュ |
 | name | VARCHAR(100) | NOT NULL | ユーザー名 |
@@ -24,19 +48,20 @@ MySQLを使用し、ユーザー管理とリンク管理機能を提供する。
 | updated_at | TIMESTAMP | NOT NULL, DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP | 更新日時 |
 
 #### インデックス
-- PRIMARY KEY (id)
+- PRIMARY KEY (user_id)
+- FOREIGN KEY fk_user_info_user_id (user_id) REFERENCES users(id) ON DELETE CASCADE
 - UNIQUE KEY unique_email (email)
 
 #### サンプルデータ
 ```sql
-INSERT INTO users (email, password_hash, name) VALUES
-('yamada@company.com', '$2a$10$...', '山田太郎'),
-('sato@company.com', '$2a$10$...', '佐藤花子');
+INSERT INTO user_info (user_id, email, password_hash, name) VALUES
+(1, 'yamada@company.com', '$2a$10$...', '山田太郎'),
+(2, 'sato@company.com', '$2a$10$...', '佐藤花子');
 ```
 
 ---
 
-### 2. linksテーブル
+### 3. linksテーブル
 共有リンク情報を管理するテーブル
 
 | カラム名 | データ型 | 制約 | 説明 |
@@ -67,7 +92,7 @@ INSERT INTO links (user_id, url, title, description, category) VALUES
 
 ---
 
-### 3. tagsテーブル
+### 4. tagsテーブル
 タグマスタ情報を管理するテーブル
 
 | カラム名 | データ型 | 制約 | 説明 |
@@ -90,7 +115,7 @@ INSERT INTO tags (name) VALUES
 
 ---
 
-### 4. link_tagsテーブル
+### 5. link_tagsテーブル
 リンクとタグの関連を管理する中間テーブル
 
 | カラム名 | データ型 | 制約 | 説明 |
@@ -135,11 +160,20 @@ USE go_hands_on;
 -- usersテーブル作成
 CREATE TABLE users (
     id INT PRIMARY KEY AUTO_INCREMENT,
+    created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
+);
+
+-- user_infoテーブル作成
+CREATE TABLE user_info (
+    user_id INT PRIMARY KEY,
     email VARCHAR(255) UNIQUE NOT NULL,
     password_hash VARCHAR(255) NOT NULL,
     name VARCHAR(100) NOT NULL,
     created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
-    updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
+    updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+
+    FOREIGN KEY fk_user_info_user_id (user_id) REFERENCES users(id) ON DELETE CASCADE
 );
 
 -- linksテーブル作成
@@ -187,6 +221,9 @@ CREATE TABLE link_tags (
 
 ### バリデーション制約
 #### usersテーブル
+- **id**: 自動生成される一意な識別子
+
+#### user_infoテーブル
 - **email**: 有効なメールアドレス形式
 - **password**: 最低8文字以上（ハッシュ化前）
 - **name**: 1-100文字
